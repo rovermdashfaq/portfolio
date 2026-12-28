@@ -1429,6 +1429,183 @@
   Promise.all([img.decode().catch(() => {}), card.querySelector('.idh-back img').decode().catch(() => {}), shown]).then(start);
 })();
 </script>
+    
+<!-- ===== Auto-generated CV ===== -->
+<style>
+#cvModal{position:fixed;inset:0;z-index:4000;background:#1b1f17;display:none;flex-direction:column}
+#cvModal.open{display:flex}
+.cv-bar{display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap}
+.cv-bar .btn{padding:10px 16px;font-size:.85rem}
+.cv-bar .btn:disabled{opacity:.5}
+.cv-scroll{flex:1;overflow:auto;padding:0 10px 24px}
+#cvFit{margin:0 auto;overflow:hidden}
+.cv-sheet{position:relative;width:794px;min-height:1123px;display:flex;align-items:flex-start;transform-origin:0 0;background:linear-gradient(90deg,#173826 262px,#fff 262px);color:#20241d;line-height:1.5;text-align:left}
+.cv-sheet *{font-family:'Work Sans',Arial,sans-serif}
+.cv-sheet p{color:inherit;font-size:12px}
+.cv-side{width:262px;padding:40px 26px;color:#eef2e8}
+.cv-main{width:532px;padding:44px 36px}
+.cv-photo{width:150px;height:150px;border-radius:50%;margin:0 auto 26px;border:4px solid #c9a24c;background:#2b5a3f center/cover;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+.cv-sheet h1{font-family:'Fraunces',Georgia,serif;font-size:34px;line-height:1.15;color:#173826}
+.cv-role{color:#8a681c;font-weight:600;font-size:13px;margin:8px 0 16px;padding-bottom:16px;border-bottom:2px solid #c9a24c}
+.cv-sheet h2{font-family:'Fraunces',Georgia,serif;font-size:16px;margin:20px 0 8px;color:#173826}
+.cv-side h2{color:#e9c877;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:5px}
+.cv-item{margin-bottom:10px;overflow-wrap:anywhere;font-size:12px}
+.cv-item b{display:block;font-size:12.5px}
+.cv-item small{display:block;font-size:11px;opacity:.75}
+</style>
+<div id="cvModal" role="dialog" aria-modal="true" aria-label="Curriculum vitae">
+  <div class="cv-bar">
+    <button class="btn" id="cvPdf">Download PDF</button>
+    <button class="btn" id="cvPng">Download image</button>
+    <button class="btn btn-outline" id="cvClose" style="color:#fff">Close</button>
+  </div>
+  <div class="cv-scroll"><div id="cvFit"><div class="cv-sheet" id="cvSheet"></div></div></div>
+</div>
+<script>
+(() => {
+  // Not stored in Firebase, so edit these here when your studies change
+  const EDUCATION = [
+    { title: 'Higher Secondary Certificate (HSC)', place: 'Gurudayal Government College', year: '2026', gpa: '3.50' },
+    { title: 'Secondary School Certificate (SSC)', place: 'Taljanga Raj Chandra Roy High School', year: '2024', gpa: '3.89' }
+  ];
+  const PAGE = 1123, $ = id => document.getElementById(id);
+  const modal = $('cvModal'), sheet = $('cvSheet'), fit = $('cvFit'), buttons = [$('cvPdf'), $('cvPng')];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const text = id => ($(id)?.textContent || '').trim();
+  const short = (s, n = 150) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; };
+  const item = (title, meta, body) => `<div class="cv-item"><b>${esc(title)}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${body ? `<p>${esc(body)}</p>` : ''}</div>`;
+  // heading stays on the same page as its first item
+  const section = (name, items) => items.length ? `<div class="cv-block"><h2>${name}</h2>${items[0]}</div>${items.slice(1).join('')}` : '';
+
+  function build() {
+    const d = window.__cache || {};
+    const name = text('infoName');
+    const tags = [...document.querySelectorAll('.focus-tag')].map(t => t.textContent.trim());
+    const skills = (d.skills || []).slice(0, 10).map(s => item(s.title, s.level ? s.level + '%' : ''));
+    sheet.innerHTML = `
+    <div class="cv-side">
+      <div class="cv-photo" id="cvPhoto">${esc(name.split(' ').slice(-2).map(w => w[0]).join(''))}</div>
+      ${section('Contact', [item('Phone', '', text('infoPhone')), item('Email', '', text('infoEmail')), item('Address', '', text('infoLocation')), item('Date of birth', '', text('infoBirthday')), item('Portfolio', '', location.protocol.startsWith('http') ? location.host + location.pathname.replace(/\/$/, '') : '')])}
+      ${section('Skills', skills)}
+      ${section('Strengths', tags.map(t => item(t)))}
+    </div>
+    <div class="cv-main">
+      <h1>${esc(name)}</h1>
+      <div class="cv-role">Rover Scout, Youth Leader and Volunteer</div>
+      <p>${esc(text('aboutBio'))}</p>
+      ${section('Experience', [item('Rover Mate', 'Gurudayal Govt. College Rover Scout Group', 'Leading community service projects and taking part in national youth forums.')])}
+      ${section('Education', EDUCATION.map(e => item(e.title, `${e.place} | Passed ${e.year} | GPA ${e.gpa} out of 5.00`)))}
+      ${section('Projects', (d.projects || []).slice(0, 5).map(p => item(p.title, '', short(p.description))))}
+      ${section('Achievements', (d.achievements || []).slice(0, 6).map(a => item(a.title, a.date, short(a.description, 100))))}
+      ${section('Websites', (d.websites || []).slice(0, 4).map(w => item(w.title, w.url)))}
+    </div>`;
+
+    // use the current About photo; keep initials if the image host blocks copying
+    const src = $('aboutImage')?.src;
+    if (!src) return Promise.resolve();
+    return new Promise(done => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { const p = $('cvPhoto'); p.textContent = ''; p.style.backgroundImage = `url("${src}")`; done(); };
+      img.onerror = done;
+      img.src = src;
+    });
+  }
+
+  function paginate() {
+    sheet.style.transform = 'none';
+    sheet.style.height = 'auto';
+    sheet.querySelectorAll('.cv-side > *, .cv-main > *').forEach(el => {
+      const top = el.offsetTop, end = top + el.offsetHeight, edge = (Math.floor(top / PAGE) + 1) * PAGE;
+      if (end > edge - 24 && el.offsetHeight < PAGE - 80) el.style.marginTop = edge - top + 36 + 'px';
+    });
+    sheet.style.height = Math.ceil(sheet.offsetHeight / PAGE) * PAGE + 'px';
+  }
+
+  function scale() {
+    const s = Math.min(1, (window.innerWidth - 20) / 794);
+    sheet.style.transform = `scale(${s})`;
+    fit.style.width = 794 * s + 'px';
+    fit.style.height = sheet.offsetHeight * s + 'px';
+  }
+
+  async function open(e) {
+    e.preventDefault();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    buttons.forEach(b => b.disabled = true);
+    sheet.innerHTML = '<p style="padding:60px 300px">Preparing your CV…</p>';
+    scale();
+    // wait up to 8 seconds for Firebase data
+    for (let i = 0; i < 32; i++) {
+      const d = window.__cache || {};
+      if (d.skills && d.projects && d.websites && d.achievements) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    await build();
+    await document.fonts.ready;
+    paginate(); scale();
+    buttons.forEach(b => b.disabled = false);
+  }
+  const close = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
+
+  const load = src => new Promise((ok, fail) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); fail(); };
+    document.head.appendChild(s);
+  });
+
+  async function download(type, btn) {
+    const label = btn.textContent;
+    buttons.forEach(b => b.disabled = true);
+    btn.textContent = 'Creating…';
+    const copy = sheet.cloneNode(true);
+    copy.style.cssText += ';transform:none;position:absolute;left:-9999px;top:0';
+    document.body.appendChild(copy);
+    try {
+      const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+      await load(CDN + 'html2canvas/1.4.1/html2canvas.min.js');
+      const canvas = await html2canvas(copy, { scale: 2, useCORS: true, backgroundColor: '#fff' });
+      const file = text('infoName').replace(/[^a-z0-9]+/gi, '_') + '_CV';
+      if (type === 'png') {
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = file + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      } else {
+        await load(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+        for (let y = 0, n = 0; y < canvas.height - 2; y += PAGE * 2, n++) {
+          const part = document.createElement('canvas');
+          part.width = canvas.width; part.height = PAGE * 2;
+          part.getContext('2d').drawImage(canvas, 0, -y);
+          if (n) pdf.addPage();
+          pdf.addImage(part.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 210, 297);
+        }
+        pdf.save(file + '.pdf');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('The download failed. Check your connection and try again.');
+    }
+    copy.remove();
+    btn.textContent = label;
+    buttons.forEach(b => b.disabled = false);
+  }
+
+  // menu link and hero button
+  document.getElementById('navLinks').insertAdjacentHTML('beforeend', '<li><a href="#cv" class="cv-open">CV</a></li>');
+  document.querySelector('.hero-btns').insertAdjacentHTML('beforeend', '<a href="#cv" class="btn btn-outline cv-open">Download CV</a>');
+  document.querySelectorAll('.cv-open').forEach(a => a.addEventListener('click', open));
+  $('cvPdf').onclick = e => download('pdf', e.currentTarget);
+  $('cvPng').onclick = e => download('png', e.currentTarget);
+  $('cvClose').onclick = close;
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('resize', () => { if (modal.classList.contains('open')) scale(); });
+})();
+</script>
 
 </body>
 </html>
