@@ -392,9 +392,19 @@
                         <a href="https://wa.me/8801612018221?text=Hi%20Tanim!%20I%20saw%20your%20portfolio." class="btn btn-whatsapp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                     </div>
                 </div>
-                <div class="hero-image">
-                    <div class="badge-frame">
-                        <img id="heroImage" src="https://i.ibb.co/cS3vSkrk/1000029575.jpg" alt="Tanim">
+                <div class="hero-image idh">
+                    <div class="idh-stage" id="idhStage">
+                        <canvas aria-hidden="true"></canvas>
+                        <div class="idh-card" tabindex="0" role="button" aria-label="ID card of Md. Ashfaqur Rahman Tanim. Press to flip.">
+                            <div class="idh-shadow"></div>
+                            <img src="https://i.ibb.co/JRVDM8Fh/Picsart-26-12-29-00-32-24-855.png" alt="" draggable="false" class="edge" style="transform:translateZ(-2px)">
+                            <img src="https://i.ibb.co/JRVDM8Fh/Picsart-26-12-29-00-32-24-855.png" alt="" draggable="false" class="edge" style="transform:translateZ(-4px)">
+                            <img src="https://i.ibb.co/JRVDM8Fh/Picsart-26-12-29-00-32-24-855.png" alt="" draggable="false" class="edge" style="transform:translateZ(-6px)">
+                            <div class="idh-back"><img src="https://i.ibb.co/JRVDM8Fh/Picsart-26-12-29-00-32-24-855.png" alt="" draggable="false"><div><b>Md. Ashfaqur<br>Rahman Tanim</b><span>Rover Scout</span><span>Dream Big, Do Better</span></div></div>
+                            <div class="idh-face"><img src="https://i.ibb.co/JRVDM8Fh/Picsart-26-12-29-00-32-24-855.png" alt="" draggable="false"></div>
+                            <div class="idh-glare"><i></i></div>
+                            <div class="idh-hook"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1206,6 +1216,195 @@
   ['#skillsContainer', '#projectsGrid', '#websitesContainer', '#videoGrid', '#achievementsTimeline', '#commentsList']
     .forEach(s => mo.observe($(s), { childList: true }));
   refresh();
+})();
+</script>
+
+
+<!-- ===== 3D hanging ID card ===== -->
+<style>
+.hero-image.idh{animation:none;opacity:1;transform:none;padding:0;position:relative}
+.idh-stage{--w:310px;position:relative;width:var(--w);max-width:100%;height:calc(var(--w)*1.5 + 40px)}
+.idh-stage canvas{position:absolute;pointer-events:none}
+.idh-card{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*1.5);transform-style:preserve-3d;will-change:transform;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;visibility:hidden}
+.idh-card:active{cursor:grabbing}
+.idh-card:focus-visible .idh-glare{box-shadow:0 0 0 3px #c9a24c}
+.idh-card img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.idh-card .edge{filter:brightness(.35) sepia(1) hue-rotate(70deg) saturate(3);backface-visibility:visible;-webkit-backface-visibility:visible}
+.idh-face,.idh-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.idh-face{transform:translateZ(1px)}
+.idh-back{transform:rotateY(180deg) translateZ(7px)}
+.idh-back img{filter:brightness(.3) sepia(1) hue-rotate(70deg) saturate(3.5)}
+.idh-back div{position:absolute;inset:30% 14% 14%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;gap:14px;font-size:calc(var(--w)*.055)}
+.idh-back b{font-size:1.35em;line-height:1.3}
+.idh-glare{position:absolute;left:11.4%;right:11.2%;top:8.6%;bottom:6%;border-radius:calc(var(--w)*.07);overflow:hidden;pointer-events:none;transform:translateZ(2px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.idh-glare i{position:absolute;top:-20%;bottom:-20%;left:-100%;width:300%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%)}
+.idh-shadow{position:absolute;left:12%;right:12%;top:10%;bottom:7%;border-radius:24px;box-shadow:0 26px 45px 6px rgba(0,0,0,.5);transform:translateZ(-12px)}
+.idh-hook{position:absolute;left:50%;top:calc(4.9% - 30px);width:16px;height:38px;margin-left:-8px;transform:translateZ(9px);border-radius:5px 5px 9px 9px;background:linear-gradient(90deg,#666,#f4f4f4 40%,#999 70%,#555);box-shadow:0 3px 5px rgba(0,0,0,.45)}
+.idh-hook:after{content:'';position:absolute;left:4px;right:4px;bottom:5px;height:15px;border-radius:4px;background:#2b2b2b}
+@media (max-width:992px){.idh-stage{--w:min(290px,78vw)}}
+</style>
+<script>
+(() => {
+  const stage = document.getElementById('idhStage'); if (!stage) return;
+  const card = stage.querySelector('.idh-card'), cv = stage.querySelector('canvas'), ctx = cv.getContext('2d');
+  const glare = card.querySelector('.idh-glare i'), hero = stage.closest('.hero');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = 10, HOOK = 26, DT = 1 / 120;
+  let W, H, ax, ay, seg, arm, ox, oy, P, C, drag = null, visible = true, raf = 0, last = 0, acc = 0, t = 0;
+  let ry = 0, vry = 0, flip = 0, rx = 0, gx = 0, gy = 1, sx = 0, sy = 0, lastClipX = 0, lastClipY = 0;
+  const pt = (x, y, m) => ({ x, y, px: x, py: y, m });
+
+  function layout(drop) {
+    W = stage.offsetWidth; const cw = card.offsetWidth; H = card.offsetHeight;
+    const up = Math.max(60, stage.getBoundingClientRect().top - hero.getBoundingClientRect().top);
+    const d = Math.min(devicePixelRatio || 1, 1.5), pad = 120, h = up + stage.offsetHeight;
+    ox = pad; oy = up;
+    cv.style.cssText = `left:${-pad}px;top:${-up}px;width:${W + pad * 2}px;height:${h}px`;
+    cv.width = (W + pad * 2) * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    ax = W / 2; ay = -up;
+    const end = H * .04 - HOOK > -10 ? H * .04 - HOOK : -10;
+    seg = (end - ay) / N; arm = H * .46; card.dataset.cw = cw;
+    card.style.transformOrigin = `50% ${H * .049 - HOOK}px`;
+    P = [];
+    for (let i = 0; i <= N; i++) {
+      const k = i / N;
+      P.push(drop ? pt(ax + 28 * k, ay - H * .9 * k, i === N ? .3 : 1) : pt(ax, ay + seg * i, i === N ? .3 : 1));
+    }
+    P[0].m = 0;
+    C = pt(P[N].x + (drop ? 8 : 0), P[N].y + arm, .15);
+    lastClipX = P[N].x; lastClipY = P[N].y; drag = null;
+  }
+
+  // ropeOnly: a strap can go slack, the card itself cannot
+  function link(a, b, len, stiff, ropeOnly) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
+    if (ropeOnly && d < len) return;
+    const bm = drag && b === C ? 0 : b.m, sum = a.m + bm; if (!sum) return;
+    const f = (d - len) / d * stiff / sum;
+    a.x += dx * f * a.m; a.y += dy * f * a.m; b.x -= dx * f * bm; b.y -= dy * f * bm;
+  }
+
+  function step() {
+    t += DT;
+    const wind = Math.sin(t * 1.1) * 14 + Math.sin(t * 2.7) * 7;
+    const fx = (gx * 2300 + sx + wind) * DT * DT, fy = (gy * 2300 + sy) * DT * DT;
+    sx *= .9; sy *= .9;
+    for (let i = 1; i <= N + 1; i++) {
+      const p = i > N ? C : P[i];
+      if (drag && p === C) continue;
+      const vx = (p.x - p.px) * .995, vy = (p.y - p.py) * .995;
+      p.px = p.x; p.py = p.y; p.x += vx + fx; p.y += vy + fy;
+    }
+    if (drag) { C.px = C.x; C.py = C.y; C.x += (drag.x - C.x) * .3; C.y += (drag.y - C.y) * .3; }
+    for (let n = 0; n < 10; n++) {
+      for (let i = 0; i < N; i++) link(P[i], P[i + 1], seg, .7, true);
+      link(P[N], C, arm, 1, false);
+    }
+    const vx = (P[N].x - lastClipX) / DT, vy = (P[N].y - lastClipY) / DT;
+    lastClipX = P[N].x; lastClipY = P[N].y;
+    vry += ((flip - ry) * 22 - vry * 2.4 + vx * .9) * DT; ry += vry * DT;
+    rx += (Math.max(-18, Math.min(18, -vy * .03)) - rx) * .08;
+  }
+
+  function strap(side) {
+    const q = P.map((p, i) => ({ x: p.x + side * 34 * (1 - i / N), y: p.y }));
+    const path = () => {
+      ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y);
+      for (let i = 1; i < N; i++) ctx.quadraticCurveTo(q[i].x, q[i].y, (q[i].x + q[i + 1].x) / 2, (q[i].y + q[i + 1].y) / 2);
+      ctx.lineTo(q[N].x, q[N].y);
+    };
+    const line = (w, c) => { ctx.lineWidth = w; ctx.strokeStyle = c; path(); ctx.stroke(); };
+    ctx.save(); ctx.translate(7, 10); line(17, 'rgba(0,0,0,.22)'); ctx.restore();
+    line(17, '#06401b'); line(14, side < 0 ? '#0b6b2b' : '#0e7d33');
+    ctx.setLineDash([3, 4]); line(11, 'rgba(190,255,190,.55)'); ctx.setLineDash([]);
+    line(8, side < 0 ? '#0b6b2b' : '#0e7d33');
+    ctx.fillStyle = '#eaffea'; ctx.font = '700 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 2; i < N; i += 3) {
+      ctx.save(); ctx.translate(q[i].x, q[i].y);
+      ctx.rotate(Math.atan2(q[i + 1].y - q[i - 1].y, q[i + 1].x - q[i - 1].x));
+      ctx.fillText('ROVER SCOUT', 0, 0); ctx.restore();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.save(); ctx.translate(ox, oy); ctx.lineCap = 'round'; strap(-1); strap(1); ctx.restore();
+    const e = P[N], a = Math.atan2(C.x - e.x, C.y - e.y), cw = +card.dataset.cw;
+    card.style.transform = `translate3d(${e.x - cw / 2}px,${e.y - (H * .049 - HOOK)}px,0) perspective(1100px) rotateZ(${-a}rad) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    glare.style.transform = `translateX(${Math.sin((ry * 3 + a * 160) * Math.PI / 180) * 30}%)`;
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    acc += Math.min(.05, (now - last) / 1000); last = now;
+    while (acc >= DT) { step(); acc -= DT; }
+    draw();
+  }
+  const run = () => { if (!raf && visible && !document.hidden && !reduce) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+  /* touch / mouse */
+  const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  let down = null;
+  card.addEventListener('pointerdown', e => {
+    if (reduce) return;
+    const p = local(e); down = { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: C.x - p.x, dy: C.y - p.y };
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener('pointermove', e => {
+    if (!down) return;
+    if (!drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) return;
+    const p = local(e); drag = { x: p.x + down.dx, y: p.y + down.dy };
+  });
+  const release = e => {
+    if (down && !drag && e.type === 'pointerup' && e.timeStamp - down.t < 350) flip += 180;
+    down = null; drag = null;
+  };
+  card.addEventListener('pointerup', release); card.addEventListener('pointercancel', release);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip += 180; if (reduce) { ry = flip; draw(); } } });
+
+  /* phone tilt + shake */
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let base = null;
+  function motion(e) {
+    const g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
+    const s = ios ? -1 : 1, o = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let x = g.x * s, y = g.y * s;
+    if (o === 90) [x, y] = [-y, x]; else if (o === 270 || o === -90) [x, y] = [y, -x];
+    x = -x / 9.8; y = y / 9.8;
+    if (!base) base = { x, y };
+    base.x += (x - base.x) * .15; base.y += (y - base.y) * .15;
+    gx = Math.max(-.8, Math.min(.8, base.x));
+    gy = Math.max(.45, Math.min(1.2, base.y));
+    sx = Math.max(-5000, Math.min(5000, (x - base.x) * 4200));
+    sy = Math.max(-3000, Math.min(3000, (y - base.y) * 2500));
+  }
+  const listen = () => addEventListener('devicemotion', motion, { passive: true });
+  if (!reduce && window.DeviceMotionEvent) {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      // iPhone only allows this after a tap
+      card.addEventListener('click', () => DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {}), { once: true });
+    } else listen();
+  }
+
+  function start() {
+    layout(!reduce); card.style.visibility = 'visible'; draw();
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? run() : stop(); }).observe(stage);
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
+    let w = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; layout(false); draw(); } });
+    run();
+  }
+  const img = card.querySelector('.idh-face img');
+  // start the drop only after the loading screen is gone, so the visitor sees it
+  const loader = document.getElementById('loading');
+  const shown = new Promise(done => {
+    if (!loader || loader.classList.contains('hidden')) return done();
+    const mo = new MutationObserver(() => { if (loader.classList.contains('hidden')) { mo.disconnect(); setTimeout(done, 350); } });
+    mo.observe(loader, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(done, 15000);
+  });
+  Promise.all([img.decode().catch(() => {}), shown]).then(start);
 })();
 </script>
 
